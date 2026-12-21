@@ -12,7 +12,7 @@ class ProducteController extends Controller
 {
     public function index()
     {
-        $productes = Producte::orderBy('nom')->get();
+        $productes = Producte::where('actiu', true)->orderBy('nom')->get();
         $plataformes = Plataforma::cases();
 
         return view('productes.index', compact('productes', 'plataformes'));
@@ -60,7 +60,57 @@ class ProducteController extends Controller
 
     public function edit(Producte $producte)
     {
-
+        return view('productes.edit', [
+            'producte' => $producte,
+            'plataformes' => Plataforma::cases(),
+            'categories' => Categoria::all(),
+        ]);
     }
 
+    public function update(Request $request, Producte $producte)
+    {
+        $request->merge(['sku' => strtoupper($request->input('sku', ''))]);
+        $prefix = substr($request->input('plataforma', ''), 0, 3);
+
+        $validated = $request->validate([
+            'sku' => [
+                'required',
+                Rule::unique('productes', 'sku')->ignore($producte->id),
+                'max:12',
+                'regex:/^' . preg_quote($prefix, '/') . '-\d{4,8}$/'
+            ],
+            'nom' => 'required|max:100',
+            'plataforma' => ['required', Rule::enum(Plataforma::class)],
+            'preu_venda' => 'required|numeric|min:0.01',
+            'categoria_id' => 'required|exists:categories,id',
+        ]);
+
+        $producte->update($validated);
+
+        return redirect()->route('productes.index')->with('success', 'Producte actualitzat');
+    }
+
+    public function disable(Producte $producte)
+    {
+        $producte->actiu = false;
+        $producte->save();
+
+        return redirect()->route('productes.index')->with('success', 'Producte desactivat');
+    }
+
+    public function enable(Producte $producte)
+    {
+        $producte->actiu = true;
+        $producte->save();
+
+        return redirect()->route('productes.index')->with('success', 'Producte activat');
+    }
+
+    public function inactius()
+    {
+        $productes = Producte::where('actiu', false)->orderBy('nom')->get();
+        $plataformes = Plataforma::cases();
+
+        return view('productes.index', compact('productes', 'plataformes'));
+    }
 }

@@ -3,6 +3,10 @@
 
 @section('content')
     <h1 class="h3 mb-3">{{ $producte->nom }}</h1>
+    @if(!$producte->actiu)
+        <h1 class="h3 mb-3 text-danger">DESACTIVAT</h1>
+        <a href="{{ route('productes.enable', $producte) }}" class="btn btn-sm btn-outline-success">Activar</a>
+    @endif
 
     <div class="card mb-3">
         <div class="card-body">
