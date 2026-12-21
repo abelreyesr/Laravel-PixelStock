@@ -53,4 +53,14 @@ class ProducteController extends Controller
         return redirect()->route('productes.index')->with('success','Producte creat');
     }
 
+    public function show(Producte $producte)
+    {
+        return view('productes.show', compact('producte'));
+    }
+
+    public function edit(Producte $producte)
+    {
+
+    }
+
 }

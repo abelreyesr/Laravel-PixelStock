@@ -16,3 +16,5 @@ Route::get('/productes/plataforma/{plataforma}', [ProducteController::class, 'pe
 Route::get('/categories',[CategoriaController::class,'index'])->name('categories.index');
 Route::get('/productes/create',[ProducteController::class,'create'])->name('productes.create');
 Route::post('/productes',[ProducteController::class,'store'])->name('productes.store');
+Route::get('/productes/{producte}', [ProducteController::class, 'show']) ->name('productes.show');
+Route::get('/productes/{producte}/edit', [ProducteController::class, 'edit']) ->name('productes.edit');
